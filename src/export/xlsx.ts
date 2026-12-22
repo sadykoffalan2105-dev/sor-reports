@@ -259,11 +259,14 @@ export function fillSheet(ws: ExcelJS.Worksheet, report: ClassReport, s: Setting
     ws.getCell(c4Row, 2).value = 'Количество - “4”';
     ws.getCell(c4Row, c0).value = { formula: `COUNTIF(${gradeRange},4)`, result: r.count4 };
     // «3» и «2» — в тех же строках, правее
+    // подпись «Количество - “3”» — на столько колонок, сколько нужно (узкие колонки уровней — больше)
+    let lbEnd = c0 + 1, w = ws.getColumn(c0 + 1).width ?? 8;
+    while (w < 17 && lbEnd + 1 < L.total) { lbEnd++; w += ws.getColumn(lbEnd).width ?? 8; }
     if (Ly.showCounts32 !== false) for (const [row, g, v] of [[c5Row, 3, r.count3], [c4Row, 2, r.count2]] as const) {
-      ws.mergeCells(row, c0 + 1, row, c0 + 2);
+      if (lbEnd > c0 + 1) ws.mergeCells(row, c0 + 1, row, lbEnd);
       const lb = ws.getCell(row, c0 + 1);
       lb.value = `Количество - “${g}”`; lb.font = { ...(ws.getCell(row, 2).font ?? {}), bold: true }; lb.alignment = { horizontal: 'left', vertical: 'middle' };
-      ws.getCell(row, c0 + 3).value = { formula: `COUNTIF(${gradeRange},${g})`, result: v };
+      ws.getCell(row, lbEnd + 1).value = { formula: `COUNTIF(${gradeRange},${g})`, result: v };
     }
   }
   if (effRow) {
